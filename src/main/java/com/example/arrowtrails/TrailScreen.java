@@ -64,9 +64,8 @@ public class TrailScreen extends Screen {
             }
         });
 
-        addDrawableChild(CyclingButtonWidget.<TrailConfig.Filter>builder(f -> Text.literal(f.label))
+        addDrawableChild(CyclingButtonWidget.<TrailConfig.Filter>builder(f -> Text.literal(f.label), () -> config.filter)
                 .values(TrailConfig.Filter.values())
-                .initially(config.filter)
                 .build(x, y + 118, 200, 20, Text.literal("Show"), (button, value) -> config.filter = value));
 
         addDrawableChild(new SliderWidget(x, y + 142, 200, 20, Text.empty(), (config.railgunSpeed - 3.2) / 3.3) {
