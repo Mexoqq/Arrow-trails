@@ -1,8 +1,8 @@
 package com.example.arrowtrails;
 
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.world.ClientWorld;
@@ -52,7 +52,7 @@ public class TrailManager {
             trail.topSpeed = Math.max(trail.topSpeed, arrow.getVelocity().length());
 
             // The previous position keeps the line behind the arrow as drawn on screen.
-            Vec3d pos = new Vec3d(arrow.prevX, arrow.prevY, arrow.prevZ);
+            Vec3d pos = new Vec3d(arrow.lastX, arrow.lastY, arrow.lastZ);
             Point last = trail.points.peekLast();
             if (last == null || last.pos().squaredDistanceTo(pos) > 0.0025) {
                 trail.points.addLast(new Point(pos, time));
@@ -74,12 +74,12 @@ public class TrailManager {
 
     public void render(WorldRenderContext context) {
         TrailConfig config = ArrowTrailsClient.config;
-        if (!config.enabled || trails.isEmpty() || context.consumers() == null || context.matrixStack() == null) return;
+        if (!config.enabled || trails.isEmpty() || context.consumers() == null || context.matrices() == null) return;
 
-        Vec3d camera = context.camera().getPos();
-        MatrixStack.Entry matrix = context.matrixStack().peek();
-        VertexConsumer buffer = context.consumers().getBuffer(RenderLayer.getLines());
-        float tickDelta = context.tickCounter().getTickDelta(false);
+        Vec3d camera = context.worldState().cameraRenderState.pos;
+        MatrixStack.Entry matrix = context.matrices().peek();
+        VertexConsumer buffer = context.consumers().getBuffer(RenderLayers.lines());
+        float tickDelta = MinecraftClient.getInstance().getRenderTickCounter().getTickProgress(false);
         long maxAge = config.seconds * 20L;
 
         for (Trail trail : trails.values()) {
@@ -113,6 +113,7 @@ public class TrailManager {
     private static void vertex(VertexConsumer buffer, MatrixStack.Entry matrix, Vec3d pos, Vec3d normal, int color) {
         buffer.vertex(matrix.getPositionMatrix(), (float) pos.x, (float) pos.y, (float) pos.z)
                 .color((color >> 16) & 255, (color >> 8) & 255, color & 255, 255)
-                .normal(matrix, (float) normal.x, (float) normal.y, (float) normal.z);
+                .normal(matrix, (float) normal.x, (float) normal.y, (float) normal.z)
+                .lineWidth(3.0f);
     }
 }

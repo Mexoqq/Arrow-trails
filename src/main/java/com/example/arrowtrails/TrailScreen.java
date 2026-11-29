@@ -93,8 +93,8 @@ public class TrailScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         super.render(context, mouseX, mouseY, delta);
-        context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 14, 0xFFFFFF);
-        context.drawTextWithShadow(textRenderer, "Hex colour: #", width / 2 - 90, 105, 0xFFFFFF);
+        context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 14, 0xFFFFFFFF);
+        context.drawTextWithShadow(textRenderer, "Hex colour: #", width / 2 - 90, 105, 0xFFFFFFFF);
         context.fill(width / 2 + 76, 100, width / 2 + 94, 118, 0xFF000000 | config.color);
     }
 
